@@ -39,7 +39,7 @@ const blog = defineCollection({
   type: "content",
   schema: baseSchema.extend({
     pubDate: blogDate,
-    updatedDate: blogDate.optional(),
+    updatedDate: z.preprocess((value) => value === '' ? undefined : value, blogDate.optional()),
     featured: z.boolean().default(false),
   }),
 });

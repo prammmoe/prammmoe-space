@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "dev:cms": "node scripts/dev-cms.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
