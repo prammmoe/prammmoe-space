@@ -6,7 +6,7 @@
   const control = document.querySelector<HTMLButtonElement>('.theme-control')!
   const root = document.documentElement
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  let theme = root.dataset.theme === 'light' ? 'light' : 'dark'
+  let theme = root.dataset.theme === 'dark' ? 'dark' : 'light'
   const apply = () => {
     root.dataset.theme = theme
     if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--canvas').trim()
@@ -22,7 +22,7 @@
   })
   window.addEventListener('storage', (event) => {
     if (event.key !== 'theme' && event.key !== null) return
-    theme = event.newValue === 'light' ? 'light' : 'dark'
+    theme = event.newValue === 'dark' ? 'dark' : 'light'
     apply()
   })
   apply()
