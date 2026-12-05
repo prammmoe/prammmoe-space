@@ -28,9 +28,20 @@ const projectSchema = z.object({
   featured: z.boolean().default(false),
 });
 
+// Pages CMS stores date fields as strings, while existing posts use YAML dates.
+const blogDate = z.preprocess((value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : value;
+}, z.date());
+
 const blog = defineCollection({
   type: "content",
-  schema: baseSchema.extend({ featured: z.boolean().default(false) }),
+  schema: baseSchema.extend({
+    pubDate: blogDate,
+    updatedDate: z.preprocess((value) => value === '' ? undefined : value, blogDate.optional()),
+    featured: z.boolean().default(false),
+  }),
 });
 
 const media = defineCollection({
