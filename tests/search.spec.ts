@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test('search opens from the navbar and keyboard and finds published content', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 })
   await page.goto('/projects/')
-  await expect(page.locator('.site-header')).toHaveCSS('border-top-width', '1px')
+  await expect(page.locator('.site-header')).toHaveCSS('border-bottom-width', '1px')
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' }))
     .toHaveAttribute('aria-current', 'page')
 

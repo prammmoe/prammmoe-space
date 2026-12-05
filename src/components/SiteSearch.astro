@@ -171,9 +171,21 @@
     cursor: pointer;
   }
 
-  .search-trigger:hover,
   .search-close:hover {
     background: var(--surface);
+  }
+
+  .search-trigger {
+    padding: 0 14px;
+    border-color: var(--glass-edge);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--canvas) 35%, transparent);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    transition: background-color 150ms ease;
+  }
+
+  .search-trigger:hover {
+    background: var(--glass-hover);
   }
 
   .search-trigger kbd {
