@@ -43,15 +43,17 @@ test('profile connects the real name, aliases and social identities', () => {
   const person = nodes.find((node) => node['@type'] === 'Person')
   assert.equal(person.name, 'Pramuditha Muhammad Ikhwan')
   assert.deepEqual(person.alternateName, ['Prammmoe', 'prammmoe', 'Ikhwan Pramuditha', 'Pram'])
+  assert.deepEqual(person.jobTitle, ['Software Engineer', 'iOS Developer'])
   assert.equal(person.sameAs.length, 7)
   assert.ok(person.sameAs.includes('https://dev.to/prammmoe'))
   assert.equal(nodes.find((node) => node['@type'] === 'ProfilePage').mainEntity['@id'], person['@id'])
   assert.ok(existsSync(`dist${new URL(person.image).pathname}`))
-  assert.match(html, /<p class="intro-copy"[^>]*>[^<]*Prammmoe and Ikhwan Pramuditha/)
+  assert.match(html, /<meta name="description" content="[^"]*software engineer and iOS developer/)
+  assert.match(html, /<\/h1>\s*<p class="intro-copy"[^>]*>[^<]*lifelong learner\.<\/p>/)
   assert.match(html, /<title>Pramuditha Muhammad Ikhwan \(Prammmoe\) \| iOS Developer<\/title>/)
 })
 
-test('all published blog articles identify the visible author and preserve dates and language', () => {
+test('all published blog articles identify the author in metadata and preserve dates and language', () => {
   for (const url of urls.filter((url) => url.pathname.startsWith('/blog/') && url.pathname !== '/blog/')) {
     const html = read(`${url.pathname.slice(1)}index.html`)
     const nodes = graph(html)
@@ -60,7 +62,8 @@ test('all published blog articles identify the visible author and preserve dates
     assert.equal(article.mainEntityOfPage['@id'], `${url.href}#webpage`)
     assert.ok(Number.isFinite(Date.parse(article.datePublished)))
     assert.ok(Number.isFinite(Date.parse(article.dateModified)))
-    assert.match(html, /href="\/" rel="author">Pramuditha Muhammad Ikhwan \(Prammmoe\)<\/a>/)
+    assert.ok(html.includes(`<time datetime="${article.datePublished}">`))
+    assert.doesNotMatch(html, /rel="author"/)
     assert.ok(html.includes(`<html lang="${article.inLanguage}"`))
   }
 })

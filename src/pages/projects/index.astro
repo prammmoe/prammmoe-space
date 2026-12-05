@@ -26,14 +26,14 @@ const projects = (await getCollection('projects')).filter((project) => !project.
   <section class="home-section" aria-labelledby="other-projects-heading">
     <div class="section-heading"><h2 id="other-projects-heading">Other Projects</h2><a href="https://github.com/prammmoe?tab=repositories">All repositories</a></div>
     <ul class="project-slider" tabindex="0" aria-label="Other project previews">
-      <li class="project-slide">
+      <li class="project-slide" id="nyaris-terkenal">
         <a class="project-preview" href="https://nyaris-terkenal.vercel.app/" aria-label="Visit Nyaris Terkenal">
           <Image src={nyarisTerkenal} alt="Nyaris Terkenal game setup with players, round settings, and category selection." widths={[320, 640, 880]} sizes="(max-width: 400px) calc(100vw - 40px), 360px" format="webp" loading="lazy" />
         </a>
         <h3><a href="https://github.com/prammmoe/nyaris-terkenal">Nyaris Terkenal</a></h3>
         <p>A browser-based party game where friends guess entries in top-100 lists across different categories.</p>
       </li>
-      <li class="project-slide">
+      <li class="project-slide" id="picsweep">
         <ScreenshotDeck screens={picsweepScreens} />
         <h3><a href="https://github.com/prammmoe/PicSweep">PicSweep</a></h3>
         <p>Android app that helps users find similar photos, keep the best shot, and safely free up storage space.</p>

@@ -28,7 +28,7 @@ test('Zelda cursor states use native frames and preserve semantic controls', asy
   await page.locator('#cursor-probe').evaluate((element) => element.remove())
   await page.locator('.theme-control').hover()
   expect(await page.locator('.theme-control').evaluate((element) => getComputedStyle(element).cursor)).toContain('/pointer-')
-  expect(await page.locator('.theme-control svg').first().evaluate((element) => getComputedStyle(element).cursor)).toContain('/pointer-')
+  expect(await page.locator('.theme-control svg:visible').evaluate((element) => getComputedStyle(element).cursor)).toContain('/pointer-')
   await page.locator('.profile-intro p').first().hover()
   expect(await page.locator('.profile-intro p').first().evaluate((element) => getComputedStyle(element).cursor)).toContain('/text-')
 })

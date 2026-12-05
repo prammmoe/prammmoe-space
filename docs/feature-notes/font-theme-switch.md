@@ -2,6 +2,12 @@
 
 Branch: `main`
 
+## 2026-12-05 - Light default and narrower layout
+
+- Default to light across the shared portfolio layout and restore any explicit theme saved in the browser.
+- Use `#00d3bb` for dark-mode section headings and `#422ad5` in light mode.
+- Reduce the shared maximum page width from 1280px to 1120px.
+
 ## 2026-10-18 - Reduce project thumbnails slightly
 
 - Reduced desktop project thumbnails and their grid columns from 288px to 240px after user feedback; retained 112px mobile thumbnails.

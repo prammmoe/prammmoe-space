@@ -1,7 +1,21 @@
 ---
+import { siteNavigation } from '../data/site-navigation'
+import SiteSearch from './SiteSearch.astro'
 import ThemeControl from './ThemeControl.astro'
+
+const path = Astro.url.pathname
 ---
 <header class="site-header" id="top">
-  {Astro.url.pathname !== '/' && <a class="site-home-link" href="/">Back to home</a>}
-  <ThemeControl />
+  <a class="site-home-link" href="/" aria-label="Prammmoe" aria-current={path === '/' ? 'page' : undefined}>
+    <img src="/favicon-32x32.png" width="32" height="32" alt="" />
+  </a>
+  <nav class="site-navigation" aria-label="Main navigation">
+    {siteNavigation.map(({ title, href }) => (
+      <a href={href} aria-current={path === href ? 'page' : undefined} class:list={{ 'current-section': path.startsWith(href) }}>{title}</a>
+    ))}
+  </nav>
+  <div class="site-actions">
+    <SiteSearch />
+    <ThemeControl />
+  </div>
 </header>

@@ -5,18 +5,15 @@
     --motion-entrance: 700ms;
     --ease-out: cubic-bezier(.22, 1, .36, 1);
   }
-  .portrait-motion { width: 144px; height: 144px; }
-  .portrait-motion img { display: block; }
   .project-thumbnail { width: 240px; max-width: 100%; min-width: 0; }
   .parallax-frame { width: 100%; }
   @media (max-width: 600px) {
-    .portrait-motion { width: 88px; height: 88px; }
     .project-thumbnail { width: 112px; }
   }
   html[data-theme-transition] body {
     transition: background-color 200ms ease, color 200ms ease;
   }
-  html[data-motion="cinematic"][data-theme-transition] :where(.button-link, .theme-track) {
+  html[data-motion="cinematic"][data-theme-transition] :where(.button-link) {
     transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, scale var(--motion-interaction) var(--ease-out);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -41,13 +38,6 @@
       animation-delay: var(--entrance-delay, 0ms);
     }
     [data-entrance="0"] { animation-name: portfolio-title; }
-    html[data-motion="cinematic"] .theme-track::before { transition: transform var(--motion-interaction) var(--ease-out); }
-    html[data-motion="cinematic"] .theme-control svg {
-      transition: transform var(--motion-interaction) var(--ease-out), opacity var(--motion-interaction) ease;
-    }
-    html[data-motion="cinematic"] .theme-moon { opacity: .5; transform: rotate(-15deg) scale(.9); }
-    :root[data-motion="cinematic"][data-theme="dark"] .theme-moon { opacity: 1; transform: none; }
-    :root[data-motion="cinematic"][data-theme="dark"] .theme-sun { opacity: .5; transform: rotate(30deg) scale(.9); }
     html[data-motion="cinematic"] :where(.button-link, .deck-controls button, .theme-control) {
       transition: scale var(--motion-interaction) var(--ease-out), color var(--motion-interaction) ease;
     }
@@ -103,7 +93,7 @@
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
     const intro = document.querySelector('.profile-intro')
     const entrances = intro
-      ? [intro.firstElementChild, intro.querySelector('.portrait-motion'), document.querySelector('#profile > .intro-copy'), document.querySelector('#profile > .profile-links')]
+      ? [intro.querySelector('.profile-identity'), intro.querySelector('.portrait-motion'), intro.nextElementSibling, document.querySelector('#profile > .profile-links')]
       : Array.from(document.querySelectorAll('.page-header > *, .article-header > *')).slice(0, 4)
     if (!motion.matches && !location.hash && !scrollY && navigation?.type !== 'back_forward') {
       entrances.forEach((element, index) => {

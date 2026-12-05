@@ -28,3 +28,15 @@ Branch: `main`
 
 ### Changed
 - Added a concise explanation of each variable in Newton's gravity equation and its inverse-square relationship.
+
+## 2026-12-05 - Blog article sidebar
+
+### Changed
+
+- Show three curated Popular Posts beside the article on desktop and below it on smaller screens. Use the Swift sorting article as a fallback when the reader is on a primary pick.
+- Show the five latest published articles in Recent Posts. The two lists may overlap, and the current article is marked when it appears in Recent Posts.
+- Display only the publication date under the article description. Author attribution remains in the article metadata.
+
+### Verification
+
+- Static build and SEO tests passed. Checked the two lists and publication date in the generated HTML for all seven articles.

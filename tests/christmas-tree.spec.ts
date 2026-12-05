@@ -6,6 +6,7 @@ const end = Date.parse('2027-02-01T00:00:00+07:00')
 test.use({ timezoneId: 'America/Los_Angeles' })
 
 test('the tree appears only on the homepage during the Jakarta season', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
   for (const [time, visible] of [[start - 1, false], [start, true], [end - 1, true], [end, false]] as const) {
     await page.clock.setFixedTime(time)
     await page.goto('/')
@@ -23,6 +24,7 @@ test('the tree appears only on the homepage during the Jakarta season', async ({
 })
 
 test('the tree sits below the footer on the right and pauses for visibility and reduced motion', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
   await page.clock.setFixedTime(start)
   await page.goto('/')
   const tree = page.locator('christmas-tree')
@@ -109,6 +111,7 @@ test('a saved light theme hides the scene until dark mode is selected', async ({
 })
 
 test('the colored ornaments change position as the tree rotates', async ({ page }, testInfo) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
   await page.clock.install({ time: new Date(start) })
   await page.goto('/')
   const tree = page.locator('christmas-tree')

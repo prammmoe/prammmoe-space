@@ -29,3 +29,16 @@ Branch: `main`
 - `npm run check`, `npm run build`, and `git diff --check` passed.
 - Verified all five built case studies with section navigation contain the native `open` attribute.
 - Playwright section navigation test passed: expanded by default, closes/reopens using Enter, and navigates to the selected section.
+
+## 2026-12-05 - Boxed navigation and portfolio search
+
+- Added a shared navigation panel with Home, Writing, Projects, Research, and Services. The links wrap onto their own row on narrow screens.
+- Added a native Search dialog with Cmd+K and Ctrl+K, keyboard result navigation, and a static public index fetched when the dialog opens. Results use titles, descriptions, tags, and project technologies.
+- Applied #422ad5 to homepage section headings in light mode and a lighter tint in dark mode for readable contrast.
+- Verified the static build, all 23 indexed destinations, four SEO tests, and 16 focused browser checks across both themes and five widths.
+
+## 2026-12-05 - Compact shell and controls
+
+- Set the shared desktop layout to a 960px maximum width, use the site favicon for the Home link, and increase the desktop navigation gap to 32px.
+- Replace the theme track with a 44px icon button. The crescent opens dark mode and the sun opens light mode.
+- Keep page names in Search results without the Page label, and use a native `... more` / `... less` disclosure for longer recommendations.

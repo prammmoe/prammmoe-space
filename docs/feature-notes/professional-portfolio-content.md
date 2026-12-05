@@ -29,3 +29,24 @@ Branch: `codex/cinematic-portfolio-motion`
 - Final Lighthouse: all assertions pass across seven routes and 21 mobile lab runs. Median SEO, accessibility and best practices are 100 on every route; performance is 97–99. This run's report URLs use port 51404, with artifacts in `.lighthouseci/reports/`.
 - Inspected saved desktop and mobile recommendation screenshots; cards align in two columns on desktop and stack without overflow on mobile.
 - No deployment or LinkedIn account edits performed.
+
+## 2026-12-05 - Homepage profile intro
+
+- Place the portrait to the left of the name and size it to one heading line at each viewport width.
+- Replace the role label and long introduction with a single tagline below the name. Keep the job titles and aliases in the existing Person metadata.
+- Verified with the Astro build, static SEO tests, and three focused Playwright tests covering portrait alignment, profile identity, and existing motion.
+
+## 2026-12-05 - Automatic Recommendations
+
+- Show full quotes in cards that size to their content, giving longer recommendations more width on desktop.
+- Loop the cards horizontally without manual scrolling or carousel controls. Pause outside the viewport, when the tab is hidden, on hover, or when the section has keyboard focus.
+- Present the original cards in a static layout when Reduce Motion is enabled or JavaScript is unavailable.
+
+## 2026-12-05 - Recommendation slide layout
+
+- Use the full available width for each long quote. Group two short quotes side by side on desktop and stack them on mobile.
+- Give each slide reading time based on the quote length before transitioning to the next slide. Exclude recommendations from the page's separate scroll-reveal effect so quotes stay opaque during playback.
+
+## 2026-12-05 - Faster recommendation slides
+
+- Show each recommendation slide for five seconds and transition to the next in 450 ms.

@@ -1,0 +1,273 @@
+<button
+  class="search-trigger"
+  type="button"
+  aria-label="Search"
+  aria-haspopup="dialog"
+  aria-controls="site-search"
+  aria-keyshortcuts="Meta+K Control+K"
+  hidden
+>
+  <span class="search-icon" aria-hidden="true"></span>
+  <span class="search-trigger-label">Search</span>
+  <kbd aria-hidden="true">Ctrl K</kbd>
+</button>
+
+<dialog id="site-search" class="search-dialog" aria-labelledby="search-title">
+  <div class="search-heading">
+    <h2 id="search-title">Search</h2>
+    <form method="dialog"><button type="submit" class="search-close">Close</button></form>
+  </div>
+  <input type="search" aria-label="Search the portfolio" placeholder="Articles, projects, and pages" autocomplete="off" />
+  <p class="search-status" role="status"></p>
+  <ul class="search-results" role="list" aria-label="Search results"></ul>
+</dialog>
+
+<script>
+  import type { SearchEntry } from '../pages/search-index.json'
+
+  const trigger = document.querySelector<HTMLButtonElement>('.search-trigger')!
+  const dialog = document.querySelector<HTMLDialogElement>('#site-search')!
+  const input = dialog.querySelector('input')!
+  const status = dialog.querySelector<HTMLElement>('.search-status')!
+  const results = dialog.querySelector('ul')!
+  const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+
+  let entries: SearchEntry[] | undefined
+  let request: Promise<SearchEntry[]> | undefined
+  let previousFocus: HTMLElement | null = null
+
+  function renderResults() {
+    if (!entries) return
+
+    const terms = normalize(input.value).match(/[\p{L}\p{N}]+/gu) ?? []
+    const matches = terms.length
+      ? entries
+        .map((entry) => {
+          const title = normalize(entry.title)
+          const text = normalize(`${entry.title} ${entry.category} ${entry.keywords ?? ''}`)
+          const score = terms.every((term) => text.includes(term))
+            ? 1 + terms.filter((term) => title.includes(term)).length
+            : 0
+          return { entry, score }
+        })
+        .filter(({ score }) => score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(({ entry }) => entry)
+      : entries.filter(({ category }) => category === 'Page')
+
+    const visible = matches.slice(0, 8)
+    status.textContent = terms.length === 0 ? 'Quick links'
+      : visible.length === 0 ? 'No results found.'
+      : `${visible.length}${visible.length < matches.length ? ` of ${matches.length}` : ''} ${matches.length === 1 ? 'result' : 'results'}`
+
+    results.replaceChildren(...visible.map((entry) => {
+      const item = document.createElement('li')
+      const link = document.createElement('a')
+      const title = document.createElement('span')
+      link.href = entry.href
+      title.textContent = entry.title
+      if (entry.lang) title.lang = entry.lang
+      link.append(title)
+      if (entry.category !== 'Page') {
+        const category = document.createElement('small')
+        category.textContent = entry.category
+        link.append(' ', category)
+      }
+      item.append(link)
+      return item
+    }))
+  }
+
+  async function openSearch() {
+    if (dialog.open) return
+    previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+      ? document.activeElement
+      : trigger
+    input.value = ''
+    dialog.showModal()
+    input.focus()
+
+    if (entries) {
+      renderResults()
+      return
+    }
+
+    status.textContent = 'Loading search…'
+    try {
+      request ??= fetch('/search-index.json').then((response) => {
+        if (!response.ok) throw new Error('Search index unavailable')
+        return response.json()
+      })
+      entries = await request
+      if (dialog.open) renderResults()
+    } catch {
+      request = undefined
+      status.textContent = 'Search is unavailable. Close and reopen to try again.'
+    }
+  }
+
+  trigger.querySelector('kbd')!.textContent = /Macintosh|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K'
+  trigger.addEventListener('click', openSearch)
+  trigger.hidden = false
+
+  document.addEventListener('keydown', (event) => {
+    if (!event.defaultPrevented && !event.isComposing && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      const openDialog = document.querySelector('dialog[open]')
+      if (openDialog && openDialog !== dialog) return
+      event.preventDefault()
+      void openSearch()
+    }
+  })
+
+  input.addEventListener('input', renderResults)
+  dialog.addEventListener('close', () => previousFocus?.focus())
+  results.addEventListener('click', (event) => {
+    if (event instanceof MouseEvent && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+      event.target instanceof Element && event.target.closest('a')) dialog.close()
+  })
+
+  dialog.addEventListener('keydown', (event) => {
+    if (event.isComposing) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      dialog.close()
+      return
+    }
+    const links = Array.from(results.querySelectorAll('a'))
+    const current = links.findIndex((link) => link === document.activeElement)
+
+    if (document.activeElement === input && event.key === 'Enter' && links[0]) {
+      event.preventDefault()
+      links[0].click()
+    } else if ((current >= 0 || document.activeElement === input) && links.length) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        const next = links[current + 1] ?? links[0]
+        next.focus()
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        const previous = current === -1 ? links[links.length - 1] : links[current - 1] ?? input
+        previous.focus()
+      }
+    }
+  })
+</script>
+
+<style>
+  .search-trigger,
+  .search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--canvas);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .search-trigger:hover,
+  .search-close:hover {
+    background: var(--surface);
+  }
+
+  .search-trigger kbd {
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .search-icon {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    margin-right: 3px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .search-icon::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 6px;
+    border-top: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transform-origin: left;
+  }
+
+  .search-dialog {
+    width: min(580px, calc(100% - 32px));
+    max-height: 80dvh;
+    margin: min(10vh, 88px) auto auto;
+    padding: 20px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  .search-dialog::backdrop {
+    background: rgb(3 10 17 / .65);
+  }
+
+  .search-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .search-heading h2 { margin: 0; font-size: 20px; }
+
+  .search-dialog input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .search-dialog input::placeholder { color: var(--muted); }
+  .search-status { margin: 14px 0 4px; color: var(--muted); font-size: 14px; }
+  .search-results { list-style: none; margin: 0; padding: 0; }
+
+  .search-results :global(a) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 12px;
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .search-results :global(a:is(:hover, :focus-visible)) { background: var(--surface); }
+  .search-results :global(small) { flex-shrink: 0; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .search-trigger kbd { display: none; }
+  }
+
+  @media (max-width: 460px) {
+    .search-trigger { width: 44px; }
+    .search-trigger-label { display: none; }
+    .search-dialog { padding: 16px; }
+  }
+</style>

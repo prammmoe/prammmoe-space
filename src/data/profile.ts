@@ -1,11 +1,9 @@
 export const profile = {
   name: "Pramuditha Muhammad Ikhwan",
   alternateNames: ["Prammmoe", "prammmoe", "Ikhwan Pramuditha", "Pram"],
-  role: "Software Engineer, iOS",
   description:
     "Pramuditha Muhammad Ikhwan (Prammmoe), software engineer and iOS developer at Arya Noble. Explore Swift, UIKit, SwiftUI projects and engineering articles.",
-  introduction:
-    "Hello, I’m Pram, also known as Prammmoe and Ikhwan Pramuditha. I’m a software engineer focused on iOS development, currently building ERHA Buddy at Arya Noble with Swift, UIKit, and SwiftUI.",
+  introduction: "Software Engineer iOS by day and a lifelong learner.",
   links: {
     linkedin: "https://linkedin.com/in/ikhwanpram",
     github: "https://github.com/prammmoe",

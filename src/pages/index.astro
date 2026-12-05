@@ -17,12 +17,17 @@ const projects = (await getCollection('projects')).filter((project) => !project.
   <ChristmasTree slot="after-footer" />
   <section id="profile" aria-labelledby="profile-heading">
     <div class="profile-intro">
-      <div><h1 id="profile-heading">{profile.name}</h1><p class="role">{profile.role}</p></div>
-      <div class="portrait-motion" data-parallax><div class="parallax-frame"><Image class="portrait" src={portrait} alt="Pramuditha Muhammad Ikhwan" width={288} height={288} fit="cover" loading="eager" fetchpriority="high" /></div></div>
+      <div class="portrait-motion" data-parallax><div class="parallax-frame"><Image class="portrait" src={portrait} alt="" width={168} height={168} fit="cover" loading="eager" fetchpriority="high" /></div></div>
+      <div class="profile-identity">
+        <h1 id="profile-heading">{profile.name}</h1>
+        <p class="intro-copy">{profile.introduction}</p>
+      </div>
     </div>
-    <p class="intro-copy">{profile.introduction}</p>
-    <p>I write about <a href="/blog/">iOS development and software engineering</a> and share the work behind my apps in <a href="/projects/curated-works-2025/">my iOS portfolio</a>. For help building or maintaining an app, explore my <a href="/services/">development services</a>.</p>
-    <div class="profile-links"><a class="button-link" href="/resume.pdf" download>Download resume</a><a href={profile.links.linkedin}>LinkedIn</a></div>
+    <div class="profile-links">
+      <a href={profile.links.linkedin}>LinkedIn</a>
+      <a href={profile.links.github}>GitHub</a>
+      <a href={profile.links.medium}>Medium</a>
+    </div>
   </section>
   <section class="home-section" id="projects" aria-labelledby="projects-heading">
     <div class="section-heading"><h2 id="projects-heading">Projects</h2><a href="/projects/">All projects</a></div>
@@ -78,8 +83,7 @@ const projects = (await getCollection('projects')).filter((project) => !project.
   .research-list h3 { margin: 0; font-size: 18px; line-height: 1.45; }
   .research-list a { text-decoration: underline; text-underline-offset: 4px; }
   .research-list p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-  h2 { color: #007bff; }
-  :global(:root[data-theme="dark"]) h2 { color: #70b5ff; }
+  h2 { color: var(--section-heading); }
   #contact-heading { color: #fff; }
   .freelance-card {
     --ink: #f5f5f5;

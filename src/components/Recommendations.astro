@@ -1,48 +1,134 @@
 ---
 import { recommendations } from '../data/recommendations'
 import { profile, formatDate } from '../data/profile'
+
+const slides: (typeof recommendations)[] = []
+for (const item of recommendations) {
+  const previousSlide = slides.at(-1)
+  if (item.quote.length <= 360 && previousSlide?.length === 1 && previousSlide[0].quote.length <= 360) {
+    previousSlide.push(item)
+  } else {
+    slides.push([item])
+  }
+}
 ---
 <section class="home-section" id="recommendations" aria-labelledby="recommendations-heading">
   <div class="section-heading"><h2 id="recommendations-heading">Recommendations</h2><a href={profile.links.linkedin}>View on LinkedIn</a></div>
-  <div class="recommendations-list" tabindex="0" role="region" aria-label="Recommendations, scroll horizontally for more">
-    {recommendations.map((item) => <figure class="recommendation">
-      <blockquote cite={profile.links.linkedin}>
-        <p>{item.quote.split('\n\n')[0]}</p>
-        {item.quote.includes('\n\n') && <details>
-          <summary aria-label={`Read full recommendation from ${item.name}`}>Read full recommendation</summary>
-          {item.quote.split('\n\n').slice(1).map((paragraph) => <p>{paragraph}</p>)}
-        </details>}
-      </blockquote>
-      <figcaption>
-        <strong>{item.name}</strong>
-        <span>{item.role}</span>
-        <span>{item.relationship}</span>
-        <time datetime={item.date.toISOString()}>{formatDate(item.date)}</time>
-      </figcaption>
-    </figure>)}
+  <div class="recommendations-list">
+    <div class="recommendations-track">
+      {slides.map((slide) => (
+        <div class:list={['recommendations-slide', { 'recommendations-slide--pair': slide.length > 1 }]}>
+          {slide.map((item) => <figure class="recommendation">
+            <blockquote cite={profile.links.linkedin}>
+              {item.quote.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}
+            </blockquote>
+            <figcaption>
+              <strong>{item.name}</strong>
+              <span>{item.role}</span>
+              <span>{item.relationship}</span>
+              <time datetime={item.date.toISOString()}>{formatDate(item.date)}</time>
+            </figcaption>
+          </figure>)}
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 
 <style>
-  h2 { color: #007bff; }
-  :global(:root[data-theme="dark"]) h2 { color: #70b5ff; }
-  .recommendations-list { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; align-items: start; overflow-x: auto; padding-bottom: 16px; scroll-snap-type: x mandatory; scrollbar-color: var(--muted) var(--surface); }
-  .recommendations-list:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .recommendation { display: flex; flex-direction: column; gap: 24px; min-width: 0; margin: 0; padding: 24px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); scroll-snap-align: start; }
-  .recommendation blockquote { margin: 0; padding: 0; border: 0; }
-  .recommendation blockquote p { margin: 0; color: var(--ink); font-size: 17px; line-height: 1.7; }
-  .recommendation details { margin-top: 16px; }
-  .recommendation summary { width: fit-content; color: var(--accent); cursor: pointer; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
-  .recommendation summary:hover { color: var(--ink); }
-  .recommendation summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .recommendation details[open] summary { margin-bottom: 16px; }
-  .recommendation details p + p { margin-top: 16px; }
-  .recommendation figcaption { display: grid; gap: 4px; margin-top: auto; font-size: 14px; line-height: 1.6; }
-  .recommendation strong { color: var(--ink); font-weight: 600; }
-  @media (max-width: 1000px) {
-    .recommendations-list { grid-auto-columns: calc((100% - 20px) / 2); }
+  h2 { color: var(--section-heading); }
+  .recommendations-list { container-type: inline-size; }
+  .recommendations-track { display: grid; gap: 20px; }
+  .recommendations-slide { display: grid; min-width: 0; gap: 20px; }
+  .recommendations-slide--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recommendations-slide.recommendations-copy { display: none; }
+  .recommendation {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(16px, 3cqi, 24px);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--surface);
   }
+  .recommendation blockquote { margin: 0; padding: 0; border: 0; }
+  .recommendation blockquote p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.6; }
+  .recommendation blockquote p + p { margin-top: 12px; }
+  .recommendation figcaption { display: grid; gap: 4px; font-size: 14px; line-height: 1.6; }
+  .recommendation strong { color: var(--ink); font-weight: 600; }
+
   @media (max-width: 600px) {
-    .recommendations-list { grid-auto-columns: 100%; }
+    .recommendations-slide--pair { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .recommendations-list[data-autoplay] { overflow: clip; }
+    .recommendations-list[data-autoplay] .recommendations-track {
+      display: flex;
+      align-items: start;
+      gap: 0;
+    }
+    .recommendations-list[data-autoplay] .recommendations-slide {
+      display: grid;
+      flex: 0 0 100%;
+    }
   }
 </style>
+
+<script>
+  const viewport = document.querySelector<HTMLElement>('.recommendations-list')
+  const section = viewport?.closest('section')
+  const track = viewport?.querySelector<HTMLElement>('.recommendations-track')
+  const slides = track ? Array.from(track.querySelectorAll<HTMLElement>('.recommendations-slide')) : []
+
+  if (section && viewport && track && slides.length > 1 && 'IntersectionObserver' in window && typeof track.animate === 'function') {
+    // Repeat the first slide so the last transition can continue in the same direction.
+    const copy = slides[0].cloneNode(true) as HTMLElement
+    copy.classList.add('recommendations-copy')
+    copy.setAttribute('aria-hidden', 'true')
+    copy.inert = true
+    track.append(copy)
+    viewport.setAttribute('data-autoplay', '')
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    const finePointer = matchMedia('(hover: hover)')
+    const holdTime = 2000
+    const transitionTime = 450
+    const interval = holdTime + transitionTime
+    const duration = slides.length * interval
+    const keyframes: Keyframe[] = [{ transform: 'translateX(0%)', offset: 0 }]
+    slides.forEach((_, index) => {
+      const transitionStart = index * interval + holdTime
+      keyframes.push({ transform: `translateX(${-index * 100}%)`, offset: transitionStart / duration, easing: 'ease-in-out' })
+      keyframes.push({ transform: `translateX(${-(index + 1) * 100}%)`, offset: (transitionStart + transitionTime) / duration })
+    })
+
+    let visible = false
+    const animation = track.animate(keyframes, { duration, iterations: Infinity })
+    animation.pause()
+    const updateMotion = () => {
+      if (reducedMotion.matches) {
+        animation.cancel()
+      } else if (visible && !document.hidden && !section.matches(':focus-within') && !(finePointer.matches && viewport.matches(':hover'))) {
+        animation.play()
+      } else if (animation.playState === 'running') {
+        animation.pause()
+      }
+    }
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      updateMotion()
+    }).observe(viewport)
+    viewport.addEventListener('pointerenter', updateMotion)
+    viewport.addEventListener('pointerleave', updateMotion)
+    section.addEventListener('focusin', updateMotion)
+    section.addEventListener('focusout', () => queueMicrotask(updateMotion))
+    document.addEventListener('visibilitychange', updateMotion)
+    reducedMotion.addEventListener('change', updateMotion)
+    updateMotion()
+  }
+</script>
