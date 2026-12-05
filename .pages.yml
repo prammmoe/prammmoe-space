@@ -1,0 +1,85 @@
+media:
+  input: public/blog
+  output: /blog
+  categories: [image]
+  rename: safe
+
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    subfolders: false
+    operations:
+      rename: false
+    view:
+      primary: title
+      fields: [title, pubDate, draft, lang]
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: pubDate
+        label: Publication date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedDate
+        label: Last updated
+        type: date
+        default: ''
+        options:
+          format: yyyy-MM-dd
+      - name: lang
+        label: Language
+        type: select
+        default: en
+        options:
+          values:
+            - { value: en, label: English }
+            - { value: id, label: Indonesian }
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: coverImage
+        label: Cover image
+        type: image
+      - name: coverCredit
+        label: Cover credit
+        type: string
+      - name: coverCreditUrl
+        label: Cover credit URL
+        type: string
+      - name: draft
+        label: Draft
+        description: Keep this article off the website while writing.
+        type: boolean
+        default: true
+      - name: featured
+        label: Feature on homepage
+        type: boolean
+        default: false
+      - name: body
+        label: Article
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+          switcher: true
+
+settings:
+  content:
+    merge: true
