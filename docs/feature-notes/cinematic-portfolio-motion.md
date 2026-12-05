@@ -2,6 +2,18 @@
 
 Branch: `codex/cinematic-portfolio-motion`
 
+## 2026-11-30 - Horizontal recommendations
+
+- Changed recommendations to a single horizontal scroll row, showing three complete cards on desktop, two on tablet, and one on mobile. Remaining cards stay offscreen until scrolled rather than wrapping onto another row.
+- Added native scroll snapping, a named focusable scroll region, and a visible keyboard focus outline.
+- Verification: production build and `git diff --check` passed. Chromium checks at 1440, 1024, 768, 375, and 320 px verified visible card counts, one row, no page overflow, and access to the final card with ArrowRight. Reviewed desktop screenshot; no page errors occurred.
+
+## 2026-11-30 - Additional recommendations
+
+- Added Zihan Farikha Hidayah and Sadam Ahmad Nirwansyah from the user's complete LinkedIn screenshot, dated November 30, 2026. Both existing recommendations remain, for four total.
+- Show three columns above 1000 px, two at 601–1000 px, and one at 600 px or below. Long recommendations show the first paragraph with a native, keyboard-accessible disclosure for the remaining original text.
+- Verified: `npm run check` (zero errors/warnings, existing Matcha hint), `npm run build`, and `git diff --check` passed. Browser checks at 1440, 1024, 768, 375, and 320 px confirmed the column count, all four cards, no horizontal overflow, and keyboard expansion/collapse in both themes, with no page errors. Reviewed desktop dark and mobile light screenshots.
+
 ## 2026-10-21
 
 ### Changes
