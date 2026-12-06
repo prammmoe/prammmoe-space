@@ -22,7 +22,7 @@ const books = (await getCollection('media', ({ data }) =>
       <h2 id={`${id}-heading`}>{title}</h2>
       <ul class="book-grid" role="list">
         {books.map(({ cover, title, author, status }, index) => (
-          <li class="book">
+          <li class="book" id={cover}>
             <img class="book-cover" src={`/books/covers/${cover}.webp`} alt="" width="360" height="540" loading={shelfIndex === 0 && index < 2 ? 'eager' : 'lazy'} decoding="async" />
             <h3>{title}</h3>
             <p class="book-author">{author}</p>
@@ -54,7 +54,7 @@ const books = (await getCollection('media', ({ data }) =>
   .reading-shelf + .reading-shelf { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--rule); }
   .reading-shelf h2 { margin: 0 0 18px; }
   .book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; list-style: none; margin: 0; padding: 0; }
-  .book { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+  .book { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 120px; }
   .book-cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; padding: 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
   .book h3 { margin: 10px 0 3px; font-size: 15px; line-height: 1.35; }
   .book-author { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.45; }

@@ -1,3 +1,7 @@
+export function coffeeAnchor(name: string) {
+  return name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
+
 interface CoffeePlace {
   name: string;
   location?: string;

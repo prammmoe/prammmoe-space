@@ -40,6 +40,36 @@ test('search opens from the navbar and keyboard and finds published content', as
   await expect(page).toHaveURL('/blog/securing-api-requests-with-hmac-in-swift/')
 })
 
+test('search finds coffee shops, books, and playlists', async ({ page }) => {
+  await page.goto('/coffee/')
+  const dialog = page.getByRole('dialog', { name: 'Search' })
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  const input = dialog.getByRole('searchbox')
+
+  await input.fill('couvee')
+  const couvee = dialog.getByRole('link', { name: 'Couvee Coffee' })
+  await expect(couvee).toHaveAttribute('href', '/coffee/#couvee')
+  await couvee.click()
+  await expect(page).toHaveURL('/coffee/#couvee')
+  await expect(page.locator('#couvee')).toBeInViewport()
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await input.fill('atomic habits')
+  await expect(dialog.getByRole('link', { name: 'Atomic Habits Book' })).toHaveAttribute('href', '/books/#atomic-habits')
+
+  await input.fill('everyday latte')
+  await expect(dialog.getByRole('link', { name: 'Couvee Coffee' })).toBeVisible()
+
+  await input.fill('jogja')
+  await expect(dialog.getByRole('link', { name: 'jogja Music' })).toHaveAttribute('href', '/musics/#2MdzZprNC0JOsEm25PEvgP')
+
+  await input.fill('yolo')
+  const yolo = dialog.getByRole('link', { name: 'Computer vision & YOLO training Service' })
+  await expect(yolo).toHaveAttribute('href', '/services/#computer-vision')
+  await input.fill('testflight')
+  await expect(dialog.getByRole('link', { name: 'Bug fixes, maintenance & releases Service' })).toHaveAttribute('href', '/services/#maintenance')
+})
+
 test('search retries after a failed index request', async ({ page }) => {
   await page.goto('/')
   await page.route('**/search-index.json', (route) => route.fulfill({ status: 503 }), { times: 1 })

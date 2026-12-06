@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
-import { coffeePlaces } from '../data/coffee'
+import { coffeeAnchor, coffeePlaces } from '../data/coffee'
 
 const directionsUrl = (destination: string) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
@@ -17,7 +17,7 @@ const mapsSearchUrl = (query: string) =>
       const mapsLabel = directions ? 'Directions' : mapsUrl ? 'Open in Google Maps' : 'Find on Google Maps'
 
       return (
-        <li class="coffee-card">
+        <li class="coffee-card" id={coffeeAnchor(name)}>
           <div class="coffee-details">
             <h2>{name}</h2>
             {location && <p class="coffee-location">{location}</p>}
@@ -60,7 +60,7 @@ const mapsSearchUrl = (query: string) =>
 <style>
   .coffee-list, .coffee-drinks { list-style: none; margin: 0; padding: 0; }
   .coffee-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .coffee-card { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; padding: 16px; border: 1px solid var(--rule); border-radius: 8px; }
+  .coffee-card { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; padding: 16px; border: 1px solid var(--rule); border-radius: 8px; scroll-margin-top: 120px; }
   .coffee-card:has(.coffee-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); }
   .coffee-details { min-width: 0; }
   .coffee-details h2 { margin: 0; font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
