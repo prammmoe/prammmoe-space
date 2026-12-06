@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile, access } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
-const routes = ['/', '/services/', '/blog/', '/projects/', '/research/', '/media/', '/musics/',
+const routes = ['/', '/services/', '/blog/', '/projects/', '/research/', '/media/', '/musics/', '/photography/', '/film/', '/books/', '/coffee/',
   '/blog/securing-api-requests-with-hmac-in-swift/',
   '/blog/getting-to-know-server-sent-events-on-ios/',
   '/blog/the-sun-spacetime-and-the-order-of-creation/',
@@ -29,13 +29,133 @@ test('every portfolio subpage links directly back to home', async ({ page }) => 
 test('career comes first and engineering writing is curated', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pramuditha Muhammad Ikhwan')
-  await expect(page.locator('main h2')).toHaveText(['Projects', 'Writing', 'Research & Publications', 'Experience', 'Tech stack', 'Education', 'Recommendations', 'Contact me'])
+  await expect(page.locator('main h2:not(#photography-heading)')).toHaveText(['Projects', 'Writing', 'Research & Publications', 'Experience', 'Tech stack', 'Education', 'Recommendations', 'Contact me'])
   await expect(page.locator('#writing li')).toHaveCount(3)
   await expect(page.locator('#writing')).not.toContainText('The Sun, Spacetime')
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link')).toHaveText(['Writing', 'Projects', 'Research', 'Services'])
   await expect(page.locator('#profile .profile-links').getByRole('link')).toHaveText(['LinkedIn', 'GitHub', 'Medium'])
   await expect(page.locator('#services')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Send email', exact: true })).toHaveAttribute('href', 'mailto:ikhwanpramuditha05@gmail.com?subject=Freelance%20project%20inquiry')
+})
+
+test('the photography gallery links to both Instagram profiles', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.more-navigation summary').click()
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Photography' }).click()
+  await expect(page).toHaveURL('/photography/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photography')
+  const accounts = page.getByRole('navigation', { name: 'Photography on Instagram' })
+  for (const name of ['ikhwanpramuditha', 'prammmoe']) {
+    await expect(accounts.getByRole('link', { name: `@${name}` })).toHaveAttribute('href', `https://www.instagram.com/${name}/`)
+  }
+})
+
+test('More groups the personal sections and supports keyboard navigation', async ({ page }) => {
+  await page.goto('/')
+  const more = page.locator('.more-navigation')
+  const summary = more.locator('summary')
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  await expect(more.getByRole('link')).toHaveText(['Photography', 'Music', 'Film', 'Books', 'Coffee'])
+  await page.keyboard.press('Tab')
+  await expect(more.getByRole('link', { name: 'Photography' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(summary).toBeFocused()
+  await expect(more).not.toHaveAttribute('open')
+
+  for (const [title, path, heading = title] of [
+    ['Music', '/musics/'], ['Film', '/film/'], ['Books', '/books/'], ['Coffee', '/coffee/', 'Coffee I’ve Tried'],
+  ]) {
+    await summary.click()
+    await more.getByRole('link', { name: title }).click()
+    await expect(page).toHaveURL(path)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    await expect(summary).toHaveClass(/current-section/)
+  }
+
+  await page.setViewportSize({ width: 320, height: 740 })
+  await summary.click()
+  const menu = await more.locator('ul').boundingBox()
+  expect(menu?.x).toBeGreaterThanOrEqual(0)
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(320)
+  await page.getByRole('heading', { level: 1 }).click({ position: { x: 10, y: 10 } })
+  await expect(more).not.toHaveAttribute('open')
+})
+
+test('the floating header stays inset and More supports hover and touch', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1200, height: 800 })
+  await page.goto('/')
+  const header = page.locator('.site-header')
+  const more = header.locator('.more-navigation')
+  const summary = more.locator('summary')
+  await expect(summary).toHaveText('More')
+  await expect(summary.locator('*')).toHaveCount(0)
+  const bounds = await header.boundingBox()
+  expect(bounds!.x).toBeGreaterThan(0)
+  expect(bounds!.y).toBeGreaterThan(0)
+  await page.evaluate(() => window.scrollTo(0, 600))
+  await expect.poll(async () => (await header.boundingBox())!.y).toBeCloseTo(bounds!.y)
+
+  await summary.hover()
+  await expect(more.getByRole('link', { name: 'Photography' })).toBeVisible()
+  await expect(more.locator('a > svg[aria-hidden="true"]')).toHaveCount(5)
+  await more.getByRole('link', { name: 'Coffee' }).hover()
+  await expect(more).toHaveAttribute('open', '')
+  await page.mouse.move(5, 5)
+  await expect(more).not.toHaveAttribute('open')
+
+  const mobile = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 800 } })
+  try {
+    await mobile.goto(page.url())
+    const mobileMore = mobile.locator('.more-navigation')
+    await mobileMore.locator('summary').tap()
+    await expect(mobileMore.getByRole('link', { name: 'Photography' })).toBeVisible()
+    await mobileMore.locator('summary').tap()
+    await expect(mobileMore).not.toHaveAttribute('open')
+  } finally {
+    await mobile.close()
+  }
+})
+
+test('Music links to the Spotify profile and switches the playlist player', async ({ page }) => {
+  await page.route('https://open.spotify.com/embed/playlist/**', (route) => route.fulfill({ body: 'Spotify player' }))
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto('/musics/')
+  await expect(page.getByRole('link', { name: 'View Spotify profile' }))
+    .toHaveAttribute('href', 'https://open.spotify.com/user/3ceszlostsro35y259ynvr5tf')
+
+  const player = page.locator('#spotify-player')
+  await expect(player).toHaveAttribute('title', 'temen kerja on Spotify')
+  const jogja = page.getByRole('link', { name: 'jogja', exact: true })
+  await jogja.focus()
+  await page.keyboard.press('Enter')
+  await expect(player).toHaveAttribute('src', 'https://open.spotify.com/embed/playlist/2MdzZprNC0JOsEm25PEvgP')
+  await expect(player).toHaveAttribute('title', 'jogja on Spotify')
+  await expect(jogja).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('link', { name: 'Open jogja on Spotify' }))
+    .toHaveAttribute('href', 'https://open.spotify.com/playlist/2MdzZprNC0JOsEm25PEvgP')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+})
+
+test('coffee cards link to directions for individual outlets', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto('/coffee/')
+  const couvee = page.locator('.coffee-card').filter({ has: page.getByRole('heading', { name: 'Couvee', exact: true }) })
+  const summary = couvee.locator('summary')
+  const ahmadDahlan = couvee.getByRole('link', { name: 'Directions to Couvee — Ahmad Dahlan, Yogyakarta' })
+  await expect(ahmadDahlan).toBeHidden()
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  await expect(ahmadDahlan).toBeVisible()
+  const directions = new URL((await ahmadDahlan.getAttribute('href'))!)
+  expect(directions.origin + directions.pathname).toBe('https://www.google.com/maps/dir/')
+  expect(directions.searchParams.get('destination')).toContain('KH. Ahmad Dahlan No. 98')
+  await expect(couvee.getByRole('link', { name: 'Directions to Couvee — Sawunggaling, Bandung' })).toBeVisible()
+  await expect(couvee.getByRole('link')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: 'Open in Google Maps — Cokro' })).toHaveAttribute('href', 'https://maps.app.goo.gl/x3Eht781jts4QgkC9')
+  await expect(page.getByRole('link', { name: 'Directions — Janji Jiwa' })).toHaveAttribute('href', /ASHTA%20District%208%20Senopati%20Lobby/)
+  await expect(page.locator('.coffee-photo a')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
 
 test('research credits coauthors and provides the original finalist paper', async ({ page, request }, testInfo) => {

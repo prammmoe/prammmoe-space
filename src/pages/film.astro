@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro'
+import { getCollection } from 'astro:content'
+import { formatDate } from '../data/profile'
+
+const films = (await getCollection('media', ({ data }) =>
+  !data.draft && data.tags.some((tag) => tag.trim().toLowerCase() === 'film'),
+)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+---
+
+<Base title="Film" description="Pram’s personal viewing notes and selections from film.">
+  <header class="page-header"><h1>Film</h1></header>
+  {films.length ? (
+    <ul class="listing">
+      {films.map(({ slug, data }) => (
+        <li>
+          <a href={`/media/${slug}/`} lang={data.lang}>{data.title}</a>
+          <time class="date" datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+        </li>
+      ))}
+    </ul>
+  ) : <p class="empty-state">Wait... I'm still compiling my film notes.</p>}
+</Base>

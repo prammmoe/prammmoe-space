@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro'
+import { getCollection } from 'astro:content'
+import { formatDate } from '../data/profile'
+import { readingShelves } from '../data/reading-shelf'
+
+const books = (await getCollection('media', ({ data }) =>
+  !data.draft && data.tags.some((tag) => ['book', 'books'].includes(tag.trim().toLowerCase())),
+)).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+---
+
+<Base title="Books" description="Pram’s reading list, from novels and nonfiction to programming books.">
+  <header class="page-header">
+    <h1>Books</h1>
+    <nav class="shelf-links" aria-label="Book categories">
+      {readingShelves.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
+    </nav>
+  </header>
+
+  {readingShelves.map(({ id, title, books }, shelfIndex) => (
+    <section class="reading-shelf" id={id} aria-labelledby={`${id}-heading`}>
+      <h2 id={`${id}-heading`}>{title}</h2>
+      <ul class="book-grid" role="list">
+        {books.map(({ cover, title, author, status }, index) => (
+          <li class="book">
+            <img class="book-cover" src={`/books/covers/${cover}.webp`} alt="" width="360" height="540" loading={shelfIndex === 0 && index < 2 ? 'eager' : 'lazy'} decoding="async" />
+            <h3>{title}</h3>
+            <p class="book-author">{author}</p>
+            <p class:list={['book-status', { finished: status === 'Finished' }]}>{status}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  {books.length > 0 && (
+    <section class="home-section" aria-labelledby="reading-notes">
+      <h2 id="reading-notes">Reading notes</h2>
+      <ul class="listing">
+        {books.map(({ slug, data }) => (
+          <li>
+            <a href={`/media/${slug}/`} lang={data.lang}>{data.title}</a>
+            <time class="date" datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .shelf-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 12px; }
+  .shelf-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+  .reading-shelf + .reading-shelf { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .reading-shelf h2 { margin: 0 0 18px; }
+  .book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; list-style: none; margin: 0; padding: 0; }
+  .book { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+  .book-cover { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; padding: 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+  .book h3 { margin: 10px 0 3px; font-size: 15px; line-height: 1.35; }
+  .book-author { margin: 0 0 8px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .book-status { display: flex; align-items: center; gap: 6px; margin: auto 0 0; color: var(--muted); font-size: 12px; }
+  .book-status::before { content: ''; width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
+  .book-status.finished { color: var(--accent); }
+  .book-status.finished::before { background: currentColor; }
+  @media (min-width: 530px) { .book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; } }
+  @media (min-width: 720px) { .book-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .book-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+</style>

@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro'
+import InstagramPost from '../../components/InstagramPost.astro'
+import PhotographyGrid from '../../components/PhotographyGrid.astro'
+import { getPhotography, hasPhotoImage } from '../../data/photography'
+
+const photos = await getPhotography()
+const gallery = photos.filter(hasPhotoImage)
+const cover = gallery.find((photo) => photo.featured) ?? gallery[0]
+const orderedGallery = cover ? [cover, ...gallery.filter((photo) => photo.id !== cover.id)] : []
+const instagramPosts = photos.filter((photo) => !photo.image)
+---
+
+<Base title="Photography" description="A selection of photographs by Pramuditha Muhammad Ikhwan, including posts from Instagram.">
+  <header class="page-header"><h1>Photography</h1></header>
+  {orderedGallery.length > 0 && <PhotographyGrid photos={orderedGallery} coverId={cover?.id} />}
+  {instagramPosts.length > 0 && (
+    <section class:list={{ 'home-section': orderedGallery.length > 0 }} aria-labelledby="instagram-posts-heading">
+      <h2 id="instagram-posts-heading">From Instagram</h2>
+      <ul class="instagram-posts">
+        {instagramPosts.map(({ title, location, instagramUrl }) => (
+          <li>
+            {location && <p>{location}</p>}
+            {instagramUrl && <InstagramPost url={instagramUrl} title={title} inline />}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {!photos.length && <p class="empty-state">No photographs published yet.</p>}
+  <nav class="profile-links" aria-label="Photography on Instagram">
+    <a href="https://www.instagram.com/ikhwanpramuditha/">@ikhwanpramuditha</a>
+    <a href="https://www.instagram.com/prammmoe/">@prammmoe</a>
+  </nav>
+</Base>
+
+<style>
+  .instagram-posts { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; list-style: none; padding: 0; margin: 0; }
+  .instagram-posts li { min-width: 0; overflow-wrap: anywhere; }
+  .instagram-posts p { margin: 0 0 6px; }
+  .profile-links { margin-top: 24px; }
+  @media (min-width: 720px) {
+    .instagram-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    /* Leave each Instagram card at least 326px at three columns. */
+    .instagram-posts { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 1000px; margin-inline: calc((100% - 1000px) / 2); }
+  }
+</style>

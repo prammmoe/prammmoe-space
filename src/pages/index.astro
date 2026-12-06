@@ -5,6 +5,8 @@ import { getCollection } from 'astro:content'
 import ChristmasTree from '../components/ChristmasTree.astro'
 import ProjectList from '../components/ProjectList.astro'
 import Recommendations from '../components/Recommendations.astro'
+import PhotographyGrid from '../components/PhotographyGrid.astro'
+import { getPhotography, hasPhotoImage } from '../data/photography'
 import { journal, gemastik } from '../data/research'
 import portrait from '../assets/pram.jpg'
 import { profile, formatDate, techStack, technologyLogos } from '../data/profile'
@@ -12,6 +14,7 @@ const articles = (await getCollection('blog')).filter((post) => !post.data.draft
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()).slice(0, 3)
 const projects = (await getCollection('projects')).filter((project) => !project.data.draft && project.data.featured)
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.slug.localeCompare(b.slug)).slice(0, 2)
+const photography = (await getPhotography()).filter(hasPhotoImage).filter((photo) => photo.featured).slice(0, 3)
 ---
 <Base>
   <ChristmasTree slot="after-footer" />
@@ -67,6 +70,12 @@ const projects = (await getCollection('projects')).filter((project) => !project.
     <ul class="timeline">{profile.education.map((item) => <li><div><h3>{item.organization}</h3><p>{item.role}</p></div><span class="period">{item.period}</span></li>)}</ul>
   </section>
   <Recommendations />
+  {photography.length > 0 && (
+    <section class="home-section" id="photography" aria-labelledby="photography-heading">
+      <div class="section-heading"><h2 id="photography-heading">Photography</h2><a href="/photography/">View gallery</a></div>
+      <PhotographyGrid photos={photography} preview />
+    </section>
+  )}
   <div class="freelance-card">
   <section class="card-contact" id="contact" aria-labelledby="contact-heading">
     <h2 id="contact-heading">Contact me</h2>

@@ -59,4 +59,19 @@ const projects = defineCollection({
   schema: projectSchema,
 });
 
-export const collections = { blog, media, musics, projects };
+const photography = defineCollection({
+  type: 'data',
+  schema: z.object({
+    title: z.string().trim().min(1),
+    image: z.string().nullish(),
+    alt: z.string().trim().nullish(),
+    instagramUrl: z.string().trim().nullish(),
+    caption: z.string().trim().nullish(),
+    location: z.string().trim().nullish(),
+    order: z.number().nullish(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(true),
+  }),
+});
+
+export const collections = { blog, media, musics, projects, photography };

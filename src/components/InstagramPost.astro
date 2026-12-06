@@ -1,0 +1,90 @@
+---
+interface Props {
+  url: string
+  title?: string
+  inline?: boolean
+}
+const { url, title, inline = false } = Astro.props
+---
+
+{inline ? (
+  <div class="embed-slot" data-post-url={url} data-inline>
+    <a href={url} class="instagram-link" aria-label={`${title} on Instagram`}>View on Instagram</a>
+  </div>
+) : (
+  <>
+    <details class="instagram-post" hidden>
+      <summary>Show Instagram post</summary>
+      <div class="embed-slot" data-post-url={url}></div>
+    </details>
+    <a href={url} class="instagram-link">Open on Instagram</a>
+  </>
+)}
+
+<script>
+  type InstagramWindow = Window & { instgrm?: { Embeds: { process: () => void } } }
+  const instagram = window as InstagramWindow
+  let embedScript: HTMLScriptElement | undefined
+
+  function loadPost(slot: HTMLElement) {
+    if (!slot.dataset.initialized) {
+      const post = document.createElement('blockquote')
+      post.className = 'instagram-media'
+      post.dataset.instgrmPermalink = slot.dataset.postUrl
+      post.dataset.instgrmVersion = '14'
+      post.append(...slot.childNodes)
+      slot.append(post)
+      slot.dataset.initialized = 'true'
+    }
+
+    if (instagram.instgrm) {
+      instagram.instgrm.Embeds.process()
+    } else if (!embedScript) {
+      embedScript = document.createElement('script')
+      embedScript.src = 'https://www.instagram.com/embed.js'
+      embedScript.async = true
+      embedScript.addEventListener('load', () => instagram.instgrm?.Embeds.process())
+      embedScript.addEventListener('error', () => {
+        embedScript?.remove()
+        embedScript = undefined
+        document.querySelectorAll('.embed-slot[data-inline]').forEach((slot) => slot.classList.remove('awaiting-embed'))
+      })
+      document.head.append(embedScript)
+    }
+  }
+
+  for (const details of document.querySelectorAll<HTMLDetailsElement>('details.instagram-post')) {
+    details.hidden = false
+    details.addEventListener('toggle', () => {
+      if (details.open) loadPost(details.querySelector<HTMLElement>('.embed-slot')!)
+    })
+  }
+
+  const inlinePosts = document.querySelectorAll<HTMLElement>('.embed-slot[data-inline]')
+  if ('IntersectionObserver' in window && inlinePosts.length) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || !(entry.target instanceof HTMLElement)) continue
+        observer.unobserve(entry.target)
+        loadPost(entry.target)
+      }
+    }, { rootMargin: '320px 0px' })
+    for (const slot of inlinePosts) {
+      slot.classList.add('awaiting-embed')
+      observer.observe(slot)
+    }
+  } else {
+    inlinePosts.forEach(loadPost)
+  }
+</script>
+
+<style>
+  summary { cursor: pointer; padding-block: 10px; width: fit-content; }
+  .embed-slot { max-width: 540px; }
+  .embed-slot[data-inline] { margin-inline: auto; }
+  .awaiting-embed:not(:has(iframe)) { min-height: 400px; }
+  .awaiting-embed:not(:has(iframe)) a { display: grid; place-items: center; min-height: 400px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+  .embed-slot :global(:is(.instagram-media, iframe)) { max-width: 100% !important; min-width: 0 !important; margin-inline: 0 !important; }
+  .embed-slot :global(blockquote) { margin: 0; }
+  .instagram-link { display: inline-block; padding-block: 10px; text-underline-offset: 3px; }
+</style>

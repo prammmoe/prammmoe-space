@@ -2,9 +2,90 @@
 import Base from '../../layouts/Base.astro'
 import { getCollection } from 'astro:content'
 import { formatDate } from '../../data/profile'
+import { spotifyPlaylists, spotifyProfile } from '../../data/spotify'
+
 const items = (await getCollection('musics')).filter((item) => !item.data.draft).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+const firstPlaylist = spotifyPlaylists[0]
 ---
-<Base title="Music" description="Pram’s personal listening notes and music selections.">
-  <header class="page-header"><h1>Music</h1><p>Personal listening notes.</p></header>
-  {items.length ? <ul class="listing">{items.map((item) => <li><a href={`/musics/${item.slug}/`}>{item.data.title}</a><time class="date" datetime={item.data.pubDate.toISOString()}>{formatDate(item.data.pubDate)}</time></li>)}</ul> : <p class="empty-state">No listening notes published yet.</p>}
+<Base title="Music" description="Browse Pram’s Spotify playlists and personal listening notes.">
+  <header class="page-header"><h1>Music</h1></header>
+  <section class="spotify-profile" aria-labelledby="spotify-heading">
+    <div>
+      <h2 id="spotify-heading">Spotify</h2>
+      <p>prammmoe</p>
+    </div>
+    <a href={spotifyProfile}>View Spotify profile<span aria-hidden="true"> ↗</span></a>
+  </section>
+  <section class="music-playlists" aria-labelledby="playlist-heading">
+    <h2 id="playlist-heading">Playlists</h2>
+    <div class="playlist-layout">
+      <div class="playlist-player">
+        <iframe
+          id="spotify-player"
+          src={`https://open.spotify.com/embed/playlist/${firstPlaylist.id}`}
+          title={`${firstPlaylist.title} on Spotify`}
+          width="100%"
+          height="352"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        ></iframe>
+        <a id="open-spotify-playlist" href={`https://open.spotify.com/playlist/${firstPlaylist.id}`}>Open <span>{firstPlaylist.title}</span> on Spotify<span aria-hidden="true"> ↗</span></a>
+      </div>
+      <ul class="playlist-list" role="list">
+        {spotifyPlaylists.map(({ id, title }, index) => (
+          <li>
+            <a href={`https://open.spotify.com/playlist/${id}`} data-spotify-playlist={id} aria-current={index === 0 ? 'true' : undefined}>{title}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  {items.length > 0 && (
+    <section class="home-section" aria-labelledby="listening-heading">
+      <h2 id="listening-heading">Listening notes</h2>
+      <ul class="listing">{items.map((item) => <li><a href={`/musics/${item.slug}/`}>{item.data.title}</a><time class="date" datetime={item.data.pubDate.toISOString()}>{formatDate(item.data.pubDate)}</time></li>)}</ul>
+    </section>
+  )}
 </Base>
+
+<script>
+  const player = document.querySelector<HTMLIFrameElement>('#spotify-player')
+  const openPlaylist = document.querySelector<HTMLAnchorElement>('#open-spotify-playlist')
+  const playlistName = openPlaylist?.querySelector('span')
+  const list = document.querySelector<HTMLUListElement>('.playlist-list')
+
+  list?.addEventListener('click', (event) => {
+    if (!player || !openPlaylist || !playlistName || !(event.target instanceof Element)) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = event.target.closest<HTMLAnchorElement>('a[data-spotify-playlist]')
+    if (!link) return
+    event.preventDefault()
+    if (link.getAttribute('aria-current') !== 'true') {
+      list.querySelector('[aria-current]')?.removeAttribute('aria-current')
+      link.setAttribute('aria-current', 'true')
+      player.title = `${link.textContent} on Spotify`
+      player.src = `https://open.spotify.com/embed/playlist/${link.dataset.spotifyPlaylist}`
+      openPlaylist.href = link.href
+      playlistName.textContent = link.textContent
+    }
+    if (window.matchMedia('(max-width: 760px)').matches) player.scrollIntoView({ block: 'nearest' })
+  })
+</script>
+
+<style>
+  .spotify-profile { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 16px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+  .spotify-profile h2 { margin: 0; font-size: 16px; color: var(--accent); }
+  .spotify-profile p { margin: 2px 0 0; font-weight: 600; }
+  .spotify-profile a, .playlist-player a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; }
+  .playlist-player a { display: inline-block; padding: 10px 0; }
+  .music-playlists { margin-top: 36px; }
+  .music-playlists h2 { margin: 0 0 14px; }
+  .playlist-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .playlist-player iframe { display: block; width: 100%; border: 0; border-radius: 8px; background: var(--surface); }
+  .playlist-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .playlist-list a { display: flex; align-items: center; min-height: 44px; height: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }
+  .playlist-list a:is(:hover, :focus-visible, [aria-current]) { background: var(--surface); }
+  .playlist-list a[aria-current] { border-color: var(--accent); color: var(--accent); }
+  .playlist-list a:focus-visible { outline-offset: 1px; }
+  @media (max-width: 760px) { .playlist-layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

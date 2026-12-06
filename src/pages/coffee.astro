@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro'
+import { coffeePlaces } from '../data/coffee'
+
+const directionsUrl = (destination: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
+const mapsSearchUrl = (query: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
+---
+
+<Base title="Coffee" description="The cafés Pram has tried, what he ordered, and where to find them.">
+  <header class="page-header"><h1>Coffee I’ve Tried</h1></header>
+  <ul class="coffee-list" role="list">
+    {coffeePlaces.map(({ name, location, drinks, directions, mapsUrl, outlets, photo }) => {
+      const query = [name, location].filter(Boolean).join(', ')
+      const maps = mapsUrl ?? (directions ? directionsUrl(directions) : mapsSearchUrl(query))
+      const mapsLabel = directions ? 'Directions' : mapsUrl ? 'Open in Google Maps' : 'Find on Google Maps'
+
+      return (
+        <li class="coffee-card">
+          <div class="coffee-details">
+            <h2>{name}</h2>
+            {location && <p class="coffee-location">{location}</p>}
+            {drinks.length ? (
+              <ul class="coffee-drinks" aria-label={`Drinks tried at ${name}`} role="list">
+                {drinks.map((drink) => <li>{drink}</li>)}
+              </ul>
+            ) : <p class="coffee-unknown">I don’t remember the menu name.</p>}
+            {!outlets && <a class="coffee-directions" href={maps} aria-label={`${mapsLabel} — ${name}`}>{mapsLabel}<span aria-hidden="true">↗</span></a>}
+          </div>
+          {photo && (
+            <figure class="coffee-photo">
+              <img src={`/coffee/places/${photo.file}`} alt={photo.alt} width="600" height="400" loading="lazy" decoding="async" />
+              <figcaption>{photo.credit}</figcaption>
+            </figure>
+          )}
+          {outlets && (
+            <details class="coffee-outlets">
+              <summary>View {outlets.length} visited outlets</summary>
+              <ul role="list">
+                {outlets.map((outlet) => (
+                  <li>
+                    <a
+                      href={outlet.destination ? directionsUrl(outlet.destination) : mapsSearchUrl(`${name} ${outlet.name}`)}
+                      aria-label={`${outlet.destination ? 'Directions to' : 'Find on Google Maps'} ${name} — ${outlet.name}`}
+                    >
+                      <span>{outlet.name}</span><span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </li>
+      )
+    })}
+  </ul>
+</Base>
+
+<style>
+  .coffee-list, .coffee-drinks { list-style: none; margin: 0; padding: 0; }
+  .coffee-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .coffee-card { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; padding: 16px; border: 1px solid var(--rule); border-radius: 8px; }
+  .coffee-card:has(.coffee-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); }
+  .coffee-details { min-width: 0; }
+  .coffee-details h2 { margin: 0; font-size: 19px; line-height: 1.3; overflow-wrap: anywhere; }
+  .coffee-location, .coffee-unknown { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .coffee-unknown { margin-top: 12px; }
+  .coffee-drinks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; }
+  .coffee-drinks li { display: inline-flex; align-items: baseline; gap: 6px; font-size: 14px; line-height: 1.4; }
+  .coffee-drinks li::before { content: ''; flex: 0 0 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+  .coffee-directions { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-top: 4px; color: var(--accent); font-size: 13px; }
+  .coffee-outlets { grid-column: 1 / -1; border-top: 1px solid var(--rule); font-size: 13px; }
+  .coffee-outlets summary { min-height: 44px; padding-block: 11px; color: var(--accent); cursor: pointer; }
+  .coffee-outlets ul { list-style: none; padding: 0; margin: 0; }
+  .coffee-outlets li + li { border-top: 1px solid var(--rule); }
+  .coffee-outlets li a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; gap: 8px; padding-block: 6px; text-underline-offset: 3px; }
+  .coffee-photo { margin: 0; }
+  .coffee-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; background: var(--surface); }
+  .coffee-photo figcaption { margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+  @media (max-width: 720px) { .coffee-list { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 360px) {
+    .coffee-card:has(.coffee-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, .62fr); }
+    .coffee-card { gap: 10px; padding: 12px; }
+  }
+</style>

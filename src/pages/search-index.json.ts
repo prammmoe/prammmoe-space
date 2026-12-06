@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 import { gemastik, journal } from '../data/research'
-import { siteNavigation } from '../data/site-navigation'
+import { moreNavigation, siteNavigation } from '../data/site-navigation'
 
 export interface SearchEntry {
   title: string
@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
     b.data.pubDate.getTime() - a.data.pubDate.getTime()
 
   const entries: SearchEntry[] = [
-    ...siteNavigation.map(({ title, href }) => ({ title, href, category: 'Page' as const })),
+    ...[...siteNavigation, ...moreNavigation].map(({ title, href }) => ({ title, href, category: 'Page' as const })),
     { title: 'Experience', href: '/#experience', category: 'Page' },
     { title: 'Contact', href: '/#contact', category: 'Page' },
     ...articles.sort(newestFirst).map(({ slug, data }) => ({

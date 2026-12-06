@@ -1,9 +1,17 @@
 ---
-import { siteNavigation } from '../data/site-navigation'
+import { moreNavigation, siteNavigation } from '../data/site-navigation'
 import SiteSearch from './SiteSearch.astro'
 import ThemeControl from './ThemeControl.astro'
 
 const path = Astro.url.pathname
+const moreIsCurrent = moreNavigation.some(({ href }) => path.startsWith(href)) || path.startsWith('/media/')
+const moreIcons = {
+  Photography: 'M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm8 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+  Music: 'M9 18V5l12-2v13M9 9l12-2M9 18c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Zm12-2c0 1.1-1.3 2-3 2s-3-.9-3-2 1.3-2 3-2 3 .9 3 2Z',
+  Film: 'M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Zm0 0L3 6l15-4 2 5-16 4Zm3-6 3 4m1-5 3 4m1-5 3 4',
+  Books: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14',
+  Coffee: 'M3 9h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V9Zm14 1h2a2 2 0 0 1 0 4h-2M2 22h18M8 6V3m4 3V2',
+}
 ---
 <header class="site-header" id="top">
   <a class="site-home-link" href="/" aria-label="Prammmoe" aria-current={path === '/' ? 'page' : undefined}>
@@ -13,9 +21,86 @@ const path = Astro.url.pathname
     {siteNavigation.map(({ title, href }) => (
       <a href={href} aria-current={path === href ? 'page' : undefined} class:list={{ 'current-section': path.startsWith(href) }}>{title}</a>
     ))}
+    <details class="more-navigation">
+      <summary class:list={{ 'current-section': moreIsCurrent }}>More</summary>
+      <ul>
+        {moreNavigation.map(({ title, href }) => (
+          <li>
+            <a href={href} aria-current={path === href ? 'page' : undefined}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d={moreIcons[title]} />
+              </svg>
+              {title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   </nav>
   <div class="site-actions">
     <SiteSearch />
     <ThemeControl />
   </div>
 </header>
+
+<script>
+  const more = document.querySelector<HTMLDetailsElement>('.more-navigation')
+  const summary = more?.querySelector('summary')
+  if (more && summary) {
+    const hover = window.matchMedia('(any-hover: hover)')
+    let openedOnHover = false
+    const close = () => {
+      more.open = false
+      openedOnHover = false
+    }
+
+    more.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || !hover.matches || more.open) return
+      more.open = true
+      openedOnHover = true
+    })
+    more.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse' && openedOnHover && !more.matches(':focus-within')) close()
+    })
+    summary.addEventListener('click', (event) => {
+      if (more.open && openedOnHover && event.detail > 0) {
+        event.preventDefault()
+        openedOnHover = false
+      }
+    })
+    more.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !more.open) return
+      event.preventDefault()
+      close()
+      summary.focus()
+    })
+    more.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !more.contains(event.relatedTarget)) close()
+    })
+    document.addEventListener('click', (event) => {
+      if (more.open && event.target instanceof Node && !more.contains(event.target)) close()
+    })
+  }
+</script>
+
+<style>
+  .more-navigation { position: relative; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  ul {
+    position: absolute;
+    inset: 100% 0 auto auto;
+    min-width: 156px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--canvas);
+    box-shadow: 0 8px 20px rgb(0 0 0 / .12);
+  }
+  ul a { display: flex; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 4px; }
+  ul svg { flex: 0 0 auto; }
+  ul a:is(:hover, :focus-visible, [aria-current]) { background: var(--surface); color: var(--ink); }
+  ul a:focus-visible { outline-offset: -2px; }
+</style>
